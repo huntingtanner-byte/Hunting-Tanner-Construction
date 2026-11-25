@@ -1,0 +1,560 @@
+---
+/**
+ * Code guide: egress window requirements for basement bedrooms in Utah.
+ *
+ * Same sourcing rule as the permit guides. Every number comes from the
+ * residential code Utah has adopted (2021 IRC, Section R310), Utah's own
+ * amendments (Utah Code 15A-3-202), or a city page, and is linked where it
+ * is used and again under Sources. The "how wide at this height" table is
+ * arithmetic from the code's 5.7 square foot minimum. Do not add prices
+ * here: window costs belong to Hunting and to the cost guide. After
+ * re-checking the sources, update `lastChecked` and the guides note in
+ * HANDOFF.md.
+ */
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PageIntro from "@/components/PageIntro.astro";
+import CTASection from "@/components/CTASection.astro";
+import FAQAccordion from "@/components/FAQAccordion.astro";
+import { breadcrumbSchema, faqSchema } from "@/lib/schema";
+import type { FAQ } from "@/data/faqs";
+
+const lastChecked = { iso: "2026-11-25", display: "November 25, 2026" };
+
+const description =
+  "Utah basement bedroom egress rules: 5.7 sq ft clear opening, 24 in high, 20 in wide, sill within 44 in of the floor, plus window well size and ladder rules.";
+
+const breadcrumbs = [
+  { name: "Home", path: "/" },
+  { name: "Guides", path: "/guides/" },
+  { name: "Egress Windows", path: "/basement-egress-window-requirements-utah/" },
+];
+
+const src = {
+  ircCh3:
+    "https://codes.iccsafe.org/content/IRC2021P3/chapter-3-building-planning",
+  utahAdopted: "https://le.utah.gov/xcode/Title15A/Chapter2/15A-2-S103.html",
+  utahAmendments: "https://le.utah.gov/xcode/Title15A/Chapter3/15A-3-S202.html",
+  ssBasement:
+    "https://www.saratogasprings-ut.gov/225/Obtaining-a-Basement-Permit",
+  ssBuildingPermit:
+    "https://www.saratogasprings-ut.gov/220/Obtaining-a-Building-Permit",
+  lehiChecklist:
+    "https://www.lehi-ut.gov/media/0trlcj3t/residential-basement-finish.pdf",
+};
+
+/** 5.7 sq ft is 820.8 sq in. Width needed at a given clear height, rounded
+ *  up to a tenth of an inch. Integer math (tenths) avoids float drift. */
+const MIN_AREA_TENTHS_SQ_IN = 8208;
+const heights = [24, 30, 36, 41];
+const widthAt = (h: number) =>
+  Math.max(200, Math.ceil(MIN_AREA_TENTHS_SQ_IN / h)) / 10;
+
+const egressFaqs: FAQ[] = [
+  {
+    question: "How big does a basement egress window have to be in Utah?",
+    answer:
+      "The clear opening has to be at least 5.7 square feet, at least 24 inches high, and at least 20 inches wide, with its bottom edge no more than 44 inches above the floor. An opening at ground level, such as in a walkout basement, can be 5 square feet. These come from Section R310 of the 2021 International Residential Code, which Utah has adopted statewide.",
+  },
+  {
+    question: "Does every basement bedroom need its own egress window?",
+    answer:
+      "Yes. Where a basement has one or more bedrooms, the code requires an emergency escape and rescue opening in each one. A window in the family room does not cover a bedroom down the hall.",
+  },
+  {
+    question: "Is a 24 by 20 inch window big enough?",
+    answer:
+      "No. 24 inches and 20 inches are each minimums, but together they make only 3.3 square feet. The opening also has to reach 5.7 square feet. At the minimum height of 24 inches, it has to be about 34.2 inches wide. At the minimum width of 20 inches, it has to be about 41 inches high.",
+  },
+  {
+    question: "How big does the window well have to be?",
+    answer:
+      "At least 9 square feet in area, and at least 36 inches both in width and out from the wall, and it has to let the window open fully. A well deeper than 44 inches needs a permanently attached ladder or steps.",
+  },
+  {
+    question: "Does a walkout basement door count as egress?",
+    answer:
+      "It can. The code allows a door to serve as the emergency escape and rescue opening if it is a side-hinged door or a sliding door. A bedroom still needs its own opening, so the door has to be in that bedroom to count for it.",
+  },
+  {
+    question:
+      "Do I have to enlarge an old bedroom window when I remodel my basement?",
+    answer:
+      "Not always. New bedrooms created in an existing basement need a full-size opening. For a bedroom that already exists, Utah's amendment to the code says a smaller window that met the code when the bedroom was finished does not have to be changed if the change would compromise the structure or could not meet other requirements, such as setbacks or window well rules. Your city's building department makes that call.",
+  },
+];
+
+const schemas = [breadcrumbSchema(breadcrumbs), faqSchema(egressFaqs)];
+---
+
+<BaseLayout
+  title="Basement Egress Window Requirements in Utah | Utah County Basement Pros"
+  description={description}
+  path="/basement-egress-window-requirements-utah/"
+  schemas={schemas}
+>
+  <PageIntro
+    eyebrow="Code Guide"
+    heading="Egress Window Requirements for Basement Bedrooms in Utah"
+    lede="Every basement bedroom in Utah needs its own way out in a fire. Here are the exact sizes the code requires for the window and the window well, how to tell if the window you have already qualifies, and what changes when you remodel."
+    breadcrumbs={breadcrumbs}
+  >
+    <p class="checked">
+      Last checked against state and city sources:
+      <time datetime={lastChecked.iso}>{lastChecked.display}</time>
+    </p>
+  </PageIntro>
+
+  <section class="section">
+    <div class="container container--narrow prose guide">
+      <nav class="jump" aria-label="On this page">
+        <ul>
+          <li><a href="#numbers">The numbers</a></li>
+          <li><a href="#measure">How to measure</a></li>
+          <li><a href="#wells">Window wells</a></li>
+          <li><a href="#doors">Doors and decks</a></li>
+          <li><a href="#remodel">Remodels</a></li>
+          <li><a href="#cities">What cities ask</a></li>
+          <li><a href="#sources">Sources</a></li>
+        </ul>
+      </nav>
+
+      <div class="glance">
+        <span class="eyebrow">At a glance</span>
+        <ul>
+          <li><strong>Who needs one:</strong> every basement bedroom.</li>
+          <li>
+            <strong>Clear opening:</strong> at least 5.7 square feet (5 at
+            ground level).
+          </li>
+          <li>
+            <strong>Clear height and width:</strong> at least 24 inches high
+            and 20 inches wide.
+          </li>
+          <li>
+            <strong>Sill:</strong> bottom of the opening no more than 44
+            inches above the floor.
+          </li>
+          <li>
+            <strong>Window well:</strong> at least 9 square feet, and 36
+            inches in each direction.
+          </li>
+          <li>
+            <strong>Ladder:</strong> required when the well is deeper than 44
+            inches.
+          </li>
+        </ul>
+      </div>
+
+      <h2 id="numbers">The numbers, and where they come from</h2>
+      <p>
+        Utah uses one residential code statewide. The Legislature adopts it
+        in
+        <a href={src.utahAdopted} rel="noopener">Utah Code 15A-2-103</a>, and
+        for houses it is the 2021 International Residential Code. The escape
+        rules are in
+        <a href={src.ircCh3} rel="noopener">Section R310</a>. The code calls
+        the opening an "emergency escape and rescue opening." Everyone else
+        calls it an egress window.
+      </p>
+      <p>
+        Section R310.1 says where one is needed: basements, and every
+        sleeping room. Where a basement has one or more bedrooms, each
+        bedroom needs its own. The opening has to meet all four of these at
+        once:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Requirement</th>
+              <th scope="col">Minimum</th>
+              <th scope="col">Section</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Clear opening area</th>
+              <td>5.7 sq ft (5 sq ft at ground level)</td>
+              <td>R310.2.1</td>
+            </tr>
+            <tr>
+              <th scope="row">Clear opening height</th>
+              <td>24 inches</td>
+              <td>R310.2.2</td>
+            </tr>
+            <tr>
+              <th scope="row">Clear opening width</th>
+              <td>20 inches</td>
+              <td>R310.2.2</td>
+            </tr>
+            <tr>
+              <th scope="row">Bottom of opening above the floor</th>
+              <td>44 inches at most</td>
+              <td>R310.2.3</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        It also has to open from inside the room without a key, a tool, or
+        special knowledge (R310.1.1).
+      </p>
+
+      <h3>Why 24 by 20 inches is not enough</h3>
+      <p>
+        This is an easy mistake to make. The 24 inch height and the 20 inch
+        width are each minimums, but a window that is only 24 by 20 has a
+        clear opening of 3.3 square feet. It still has to reach 5.7. So the
+        shorter the opening, the wider it has to be:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Clear height</th>
+              <th scope="col">Clear width needed for 5.7 sq ft</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              heights.map((h) => (
+                <tr>
+                  <th scope="row">{h} inches</th>
+                  <td>{widthAt(h)} inches</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="measure">How to tell if your window already qualifies</h2>
+      <p>
+        The code measures the opening you could actually climb through, not
+        the glass and not the frame. Section R310.2.2 says the clear opening
+        is the result of normal operation of the window. In practice:
+      </p>
+      <ol>
+        <li>Open the window all the way, the normal way.</li>
+        <li>
+          Measure the open space only, side to side and top to bottom. Leave
+          out the frame and any sash that stays in the opening.
+        </li>
+        <li>
+          Multiply width by height in inches and divide by 144. You need 5.7
+          or more.
+        </li>
+        <li>
+          Measure from the floor to the bottom of that open space. You need
+          44 inches or less.
+        </li>
+      </ol>
+      <p>
+        A sliding window opens on one side only, so its clear opening is
+        about half its width. That is why a slider has to be much larger than
+        a window that swings fully open to pass the same test.
+      </p>
+
+      <h2 id="wells">Window wells</h2>
+      <p>
+        When the bottom of the opening is below the ground outside, the
+        window needs a well (the code says "area well"). The rules are in
+        <a href={src.ircCh3} rel="noopener">R310.4</a>:
+      </p>
+      <ul>
+        <li>
+          <strong>Size.</strong> At least 9 square feet in area, and at least
+          36 inches both in width and out from the wall. It has to let the
+          window open fully.
+        </li>
+        <li>
+          <strong>Ladder or steps.</strong> A well deeper than 44 inches
+          needs a permanently attached ladder or steps that the open window
+          does not block. Ladder rungs have to be at least 12 inches wide,
+          stand at least 3 inches off the wall, and be no more than 18 inches
+          apart. The ladder may take up to 6 inches of the well's required
+          size.
+        </li>
+        <li>
+          <strong>Drainage.</strong> The well has to drain to the home's
+          foundation drainage system, unless the foundation sits on
+          well-drained soil.
+        </li>
+        <li>
+          <strong>Covers and grates.</strong> They are allowed, but they
+          cannot shrink the opening, and they have to release from inside
+          without a key or a tool.
+        </li>
+      </ul>
+
+      <h2 id="doors">Doors, decks, and where the opening leads</h2>
+      <ul>
+        <li>
+          <strong>A door can count.</strong> In a walkout basement, a door
+          can be the escape opening if it is a side-hinged door or a sliding
+          door (R310.3). It only counts for a bedroom if it is in that
+          bedroom.
+        </li>
+        <li>
+          <strong>Under a deck.</strong> An opening under a deck, porch, or
+          overhang has to open fully and leave a path at least 36 inches high
+          and 36 inches wide out to the yard (R310.2.4).
+        </li>
+        <li>
+          <strong>Where it leads.</strong> Utah shortens the national
+          wording here. In Utah the opening has to open directly to a public
+          way, or to a yard or court
+          (<a href={src.utahAmendments} rel="noopener">Utah Code
+          15A-3-202</a>).
+        </li>
+      </ul>
+      <p>
+        One exception is worth knowing. In a home with a fire sprinkler
+        system that meets the code, basement bedrooms do not each need an
+        opening if the basement has two code-compliant ways out, or one way
+        out plus one escape opening (R310.1). If your home does not have
+        sprinklers, the standard rule applies.
+      </p>
+
+      <h2 id="remodel">Finishing or remodeling an existing basement</h2>
+      <p>
+        Section R310.7 covers work in a basement that already exists:
+      </p>
+      <ul>
+        <li>
+          <strong>A new bedroom needs a full-size opening.</strong> If you
+          are creating a bedroom, it has to meet the numbers above.
+        </li>
+        <li>
+          <strong>Other work does not trigger it.</strong> Finishing a family
+          room, a bathroom, or an office in an existing basement does not, by
+          itself, require a new escape opening.
+        </li>
+        <li>
+          <strong>Older bedrooms get some protection in Utah.</strong> A
+          Utah amendment says a bedroom window that is smaller than today's
+          code, but met the code when the bedroom was finished, does not have
+          to be physically changed if the change would compromise the
+          structure or could not meet other requirements, including setbacks
+          and window well rules
+          (<a href={src.utahAmendments} rel="noopener">Utah Code
+          15A-3-202</a>, new section R102.7.2).
+        </li>
+        <li>
+          <strong>Replacing a window in the same opening.</strong> A
+          replacement window is exempt from the size rules if it is the
+          manufacturer's largest standard size that fits the existing
+          opening and opens at least as much as the old one (R310.5).
+        </li>
+      </ul>
+      <p>
+        Cities review the plan you submit, and the plan has to name each
+        room's use. If a room will be slept in, label it a bedroom and plan
+        for the window.
+      </p>
+
+      <h2 id="cities">What the cities ask for</h2>
+      <p>
+        Cities enforce the same code, and some spell it out. Saratoga
+        Springs lists these on its
+        <a href={src.ssBasement} rel="noopener">basement permit page</a>:
+      </p>
+      <ul>
+        <li>
+          Each bedroom window: at least 5.7 square feet of net opening, 24
+          inches minimum height, 20 inches minimum width, sill no more than
+          44 inches off the floor.
+        </li>
+        <li>Bedroom window wells: at least 36 inches out from the building.</li>
+        <li>
+          Wells deeper than 44 inches: a permanently attached ladder.
+        </li>
+        <li>
+          Tempered glass where a window is within 18 inches of the floor or
+          within 24 inches of a door.
+        </li>
+        <li>
+          Window area for natural light: 8% of the room's area, unless
+          approved otherwise.
+        </li>
+      </ul>
+      <p>
+        For new homes, the same city tells builders that bedroom windows
+        must be at least 4 feet by 3 feet 6 inches with a sill no higher than
+        44 inches
+        (<a href={src.ssBuildingPermit} rel="noopener">Obtaining a Building
+        Permit</a>). So a newer home may already have basement windows
+        sized with bedrooms in mind. Measure the clear opening to be sure.
+      </p>
+      <p>
+        Both Saratoga Springs and Lehi want window locations and sizes shown
+        on the basement plan you submit
+        (<a href={src.lehiChecklist} rel="noopener">Lehi checklist</a>). Our
+        <a href="/lehi-basement-finishing-permit/">Lehi</a>
+        and
+        <a href="/saratoga-springs-basement-finishing-permit/">Saratoga
+        Springs</a>
+        permit guides cover the rest of each city's process.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="container container--narrow">
+      <span class="eyebrow">Quick Answers</span>
+      <h2>Egress window FAQs</h2>
+      <FAQAccordion faqs={egressFaqs} />
+      <p class="more-links">
+        Related guides:
+        <a href="/utah-basement-finishing-permit/">do you need a permit to
+        finish a basement in Utah?</a>
+        and
+        <a href="/basement-finishing-cost-utah-county/">what it costs to
+        finish a basement in Utah County</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container--narrow prose">
+      <h2 id="sources">Sources</h2>
+      <p>
+        Everything on this page comes from the sources below, read on
+        {lastChecked.display}.
+      </p>
+      <ol class="sources">
+        <li>
+          <a href={src.ircCh3} rel="noopener">2021 International Residential
+          Code, Chapter 3</a>, Section R310: emergency escape and rescue
+          openings, area wells, doors, replacement windows, and existing
+          basements.
+        </li>
+        <li>
+          <a href={src.utahAdopted} rel="noopener">Utah Code 15A-2-103</a>:
+          adopts the 2021 International Residential Code statewide.
+        </li>
+        <li>
+          <a href={src.utahAmendments} rel="noopener">Utah Code 15A-3-202</a>:
+          Utah's amendments, including new section R102.7.2 on existing
+          bedroom windows and the change to R310.1.
+        </li>
+        <li>
+          <a href={src.ssBasement} rel="noopener">City of Saratoga Springs,
+          Obtaining a Basement Permit</a>
+          and
+          <a href={src.ssBuildingPermit} rel="noopener">Obtaining a Building
+          Permit</a>: the city's window requirements.
+        </li>
+        <li>
+          <a href={src.lehiChecklist} rel="noopener">Lehi City, Residential
+          Basement Finish checklist</a>: window locations and sizes on the
+          floor plan.
+        </li>
+      </ol>
+      <p class="fine">
+        This guide is general information, not legal advice, and it does not
+        replace your city's building department. The width table is our own
+        arithmetic from the code's 5.7 square foot minimum. Confirm the
+        current requirements with your city before you build.
+      </p>
+    </div>
+  </section>
+
+  <CTASection
+    heading="Not sure your basement windows qualify?"
+    text="We look at them during the free walkthrough and plan the bedrooms around what you have. Tell us about your basement and we'll walk the space with you."
+    withForm
+    formId="egress-guide-form"
+  />
+</BaseLayout>
+
+<style>
+  .checked {
+    margin: var(--space-4) 0 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .jump {
+    margin-bottom: var(--space-5);
+    font-size: var(--text-sm);
+  }
+
+  .jump ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+    margin: 0;
+    padding: 0;
+  }
+
+  .jump li {
+    margin: 0;
+  }
+
+  .jump a {
+    display: inline-block;
+    padding: 0.55rem 0;
+  }
+
+  .glance {
+    margin: var(--space-5) 0;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+  }
+
+  .glance ul:last-child,
+  .glance ul:last-child li:last-child {
+    margin-bottom: 0;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    margin: var(--space-4) 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th,
+  td {
+    padding: var(--space-3) var(--space-4) var(--space-3) 0;
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    font-weight: 600;
+    border-bottom-color: var(--color-border-strong);
+  }
+
+  tbody th {
+    font-weight: 600;
+  }
+
+  .more-links {
+    margin-top: var(--space-5);
+    font-size: var(--text-sm);
+  }
+
+  .sources {
+    font-size: var(--text-sm);
+  }
+
+  .sources li {
+    margin-bottom: var(--space-3);
+  }
+
+  .fine {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+</style>

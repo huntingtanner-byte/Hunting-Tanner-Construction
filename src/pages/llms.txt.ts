@@ -64,6 +64,7 @@ export const GET: APIRoute = () => {
     `- [Do you need a permit to finish a basement in Utah?](${url("/utah-basement-finishing-permit/")}): the statewide rule, what is exempt, who can pull the permit, how inspections go, and what happens when work is done without one, with links to the Utah Code and the adopted residential code`,
     `- [Lehi basement finishing permit guide](${url("/lehi-basement-finishing-permit/")}): who needs a permit, how to apply, what to submit, how the fee is calculated, inspections, code basics, and accessory dwelling unit rules, with links to Lehi City and Utah sources`,
     `- [Saratoga Springs basement finishing permit guide](${url("/saratoga-springs-basement-finishing-permit/")}): what the basement plan must show, the city portal, fees, inspections, the city's code checklist, and internal accessory dwelling unit rules, with links to city and Utah sources`,
+    `- [Egress window requirements for basement bedrooms in Utah](${url("/basement-egress-window-requirements-utah/")}): the window and window well sizes the adopted code requires, how to measure an existing window, and the rules for remodels, with links to the code and Utah's amendments`,
     `- [All guides](${url("/guides/")})`,
     "",
     "## Utah County service areas",
