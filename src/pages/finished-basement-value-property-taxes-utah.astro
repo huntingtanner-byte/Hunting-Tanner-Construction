@@ -1,0 +1,662 @@
+---
+/**
+ * Value guide: what a finished basement does to home value and property
+ * taxes in Utah.
+ *
+ * Sourcing: property tax facts come from the Utah Code, the Utah County
+ * Assessor, Auditor and Treasurer, linked where they are used and again
+ * under Sources. Appraisal facts come from Fannie Mae's Selling Guide. The
+ * one resale figure is from the National Association of Realtors' 2025
+ * Remodeling Impact Report and is labeled as a national estimate.
+ *
+ * `districts` holds the county's approved total tax rates for one tax
+ * year. Update `taxYear` and the three rates together each year from the
+ * Treasurer's tax rates page. Every dollar figure on the page is arithmetic
+ * from those rates and `TAXABLE_SHARE`.
+ *
+ * Do not add a "value added" figure of our own or a promise of return. We
+ * are contractors, not assessors or appraisers. After re-checking the
+ * sources, update `lastChecked` and the guides note in HANDOFF.md.
+ */
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PageIntro from "@/components/PageIntro.astro";
+import CTASection from "@/components/CTASection.astro";
+import FAQAccordion from "@/components/FAQAccordion.astro";
+import { breadcrumbSchema, faqSchema } from "@/lib/schema";
+import type { FAQ } from "@/data/faqs";
+
+const lastChecked = { iso: "2026-11-30", display: "November 30, 2026" };
+
+/** Share of a primary residence's market value that is taxed (Utah Code
+ *  59-2-103: a 45% residential exemption). */
+const TAXABLE_SHARE = 0.55;
+const taxYear = 2026;
+/** Approved total tax rate by tax district, Utah County Treasurer. */
+const districts = [
+  { city: "Lehi", district: 10, rate: 0.00858 },
+  { city: "Saratoga Springs", district: 39, rate: 0.008788 },
+  { city: "Eagle Mountain", district: 38, rate: 0.009877 },
+];
+const [lehi, saratoga, eagle] = districts;
+
+const usd = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
+const taxOn = (added: number, rate: number) =>
+  usd(added * TAXABLE_SHARE * rate);
+const pct = (rate: number) => `${(rate * 100).toFixed(4)}%`;
+const steps = [10000, 25000, 50000];
+const exampleAdded = 40000;
+const estimatorDefault = 30000;
+/** The resale estimate in the 2025 Remodeling Impact Report. */
+const nationalRecovery = 71;
+
+const description = `Utah taxes a home on its market value. See what each $10,000 of added value costs a year in Lehi, Saratoga Springs, and Eagle Mountain at ${taxYear} rates.`;
+
+const breadcrumbs = [
+  { name: "Home", path: "/" },
+  { name: "Guides", path: "/guides/" },
+  { name: "Value and Taxes", path: "/finished-basement-value-property-taxes-utah/" },
+];
+
+const src = {
+  rateOfAssessment: "https://le.utah.gov/xcode/Title59/Chapter2/59-2-S103.html",
+  cyclicalAppraisal:
+    "https://le.utah.gov/xcode/Title59/Chapter2/59-2-S303.1.html",
+  appealLaw: "https://le.utah.gov/xcode/Title59/Chapter2/59-2-S1004.html",
+  assessorRealProperty: "https://assessor.utahcounty.gov/real-property",
+  assessorExemption: "https://assessor.utahcounty.gov/residential-exemption",
+  auditorTaxes: "https://auditor.utahcounty.gov/property-taxes",
+  auditorAppeals: "https://auditor.utahcounty.gov/valuation-appeals",
+  taxRates:
+    "https://www.utahcounty.gov/Dept/treas/production-single-forms/tax-rates/TaxRates.asp",
+  landRecords: "https://www.utahcounty.gov/LandRecords/Index.asp",
+  fannieGuide:
+    "https://selling-guide.fanniemae.com/sel/b4-1.3-05/improvements-section-appraisal-report",
+  fannieMeasuring: "https://singlefamily.fanniemae.com/media/30266/display",
+  narReport:
+    "https://www.nar.realtor/sites/default/files/2025-04/2025-remodeling-impact-report_04-09-2025.pdf",
+  narResearch:
+    "https://www.nar.realtor/research-and-statistics/research-reports/remodeling-impact",
+};
+
+const valueFaqs: FAQ[] = [
+  {
+    question: "Does finishing a basement raise property taxes in Utah?",
+    answer:
+      "It does if it raises the market value the county puts on your home. Utah taxes property on its fair market value as of January 1, and the county assessor updates values every year. On a primary residence, 55% of the market value is taxed.",
+  },
+  {
+    question: "How much will my property taxes go up?",
+    answer: `It depends on how much market value the assessor adds, which we cannot predict. The arithmetic is simple, though. At ${taxYear} rates, each $10,000 of added market value on a primary residence is about ${taxOn(10000, lehi.rate)} a year in Lehi, ${taxOn(10000, saratoga.rate)} in Saratoga Springs, and ${taxOn(10000, eagle.rate)} in Eagle Mountain.`,
+  },
+  {
+    question: "How does the county know I finished my basement?",
+    answer:
+      "The Utah County Assessor says its process includes gathering data on improvements, and state law requires a detailed review of each property's characteristics at least once every five years. We did not find a published statement on how soon a newly finished basement shows up in the county's records.",
+  },
+  {
+    question: "Does a finished basement count as square footage?",
+    answer:
+      "Not as above-ground living area. Under Fannie Mae's appraisal rules, any level that is partly below ground is reported as below-grade area, even a walkout, and its rooms are left out of the above-grade square footage and room count. The appraiser reports it on its own line and adjusts for it, and the same rules say it may add substantially to a home's value.",
+  },
+  {
+    question: "Is a finished basement worth it for resale?",
+    answer: `There is no official Utah number. The National Association of Realtors' 2025 Remodeling Impact Report, a national survey, estimated that converting a basement to living area recovers about ${nationalRecovery}% of its cost at resale. That is a national estimate, not a promise for your home.`,
+  },
+  {
+    question: "Can I appeal if the county's value is too high?",
+    answer:
+      "Yes. In Utah County, appeals go to the Board of Equalization through the County Auditor. The deadline is September 15, or 45 days after the notice if that is later. One listed reason is a factual error in the county's records, such as square footage or finished square footage. Bring documents that support the value you are asking for.",
+  },
+];
+
+const schemas = [breadcrumbSchema(breadcrumbs), faqSchema(valueFaqs)];
+---
+
+<BaseLayout
+  title="Does Finishing a Basement Raise Property Taxes in Utah? | Utah County Basement Pros"
+  description={description}
+  path="/finished-basement-value-property-taxes-utah/"
+  schemas={schemas}
+>
+  <PageIntro
+    eyebrow="Value Guide"
+    heading="What a Finished Basement Does to Your Home's Value and Property Taxes"
+    lede={`A finished basement can raise what your home is worth, and Utah taxes a home on what it is worth. Here is how the county values a home, what the tax works out to at ${taxYear} rates in Lehi, Saratoga Springs, and Eagle Mountain, and how appraisers count basement space when you sell or refinance.`}
+    breadcrumbs={breadcrumbs}
+  >
+    <p class="checked">
+      Last checked against state, county, and lender sources:
+      <time datetime={lastChecked.iso}>{lastChecked.display}</time>
+    </p>
+  </PageIntro>
+
+  <section class="section">
+    <div class="container container--narrow prose guide">
+      <nav class="jump" aria-label="On this page">
+        <ul>
+          <li><a href="#taxes">How Utah taxes a home</a></li>
+          <li><a href="#math">The math</a></li>
+          <li><a href="#notice">Notices and appeals</a></li>
+          <li><a href="#value">Resale value</a></li>
+          <li><a href="#together">Together</a></li>
+          <li><a href="#sources">Sources</a></li>
+        </ul>
+      </nav>
+
+      <div class="glance">
+        <span class="eyebrow">At a glance</span>
+        <ul>
+          <li>
+            <strong>Taxes follow value:</strong> Utah taxes a home on its
+            market value as of January 1.
+          </li>
+          <li>
+            <strong>Primary homes:</strong> only 55% of the market value is
+            taxed.
+          </li>
+          <li>
+            <strong>The math at {taxYear} rates:</strong> each $10,000 of
+            added market value is about {taxOn(10000, lehi.rate)} a year in
+            Lehi, {taxOn(10000, saratoga.rate)} in Saratoga Springs, and
+            {taxOn(10000, eagle.rate)} in Eagle Mountain.
+          </li>
+          <li>
+            <strong>Appraisals:</strong> basement space is counted apart from
+            above-ground living area, and it can still add substantially to
+            value.
+          </li>
+          <li>
+            <strong>National estimate:</strong> a 2025 Realtor report put the
+            cost recovered at resale at about {nationalRecovery}%.
+          </li>
+          <li>
+            <strong>Appeals:</strong> September 15 is the deadline if the
+            county's value looks wrong.
+          </li>
+        </ul>
+      </div>
+
+      <h2 id="taxes">How Utah taxes a home</h2>
+      <p>
+        We are contractors, not assessors or appraisers. So this page sticks
+        to what the state, the county, and the lending rules say. The tax on
+        a home comes from three steps:
+      </p>
+      <ol>
+        <li>
+          <strong>Market value.</strong> State law taxes property on its fair
+          market value as of January 1
+          (<a href={src.rateOfAssessment} rel="noopener">Utah Code
+          59-2-103</a>). The county assessor updates values every year with a
+          mass appraisal system
+          (<a href={src.cyclicalAppraisal} rel="noopener">59-2-303.1</a>).
+        </li>
+        <li>
+          <strong>Taxable value.</strong> A primary residence gets a 45%
+          exemption, so only 55% of its market value is taxed
+          (<a href={src.assessorExemption} rel="noopener">Utah County
+          Assessor</a>).
+        </li>
+        <li>
+          <strong>Tax rate.</strong> The taxable value times the rate for
+          your tax district is the tax.
+        </li>
+      </ol>
+      <p>
+        So does finishing a basement raise the tax? It does if it raises the
+        market value the county puts on the home. The
+        <a href={src.assessorRealProperty} rel="noopener">Assessor describes
+        its process</a>
+        this way: the property is classified, data on any improvements is
+        gathered, the market value is set in its appraisal system, and the
+        rate is applied.
+      </p>
+      <p>
+        What the county does not publish is how soon a newly finished
+        basement shows up in its records. State law does require the assessor
+        to complete a detailed review of each property's characteristics at
+        least once every five years.
+      </p>
+      <p>
+        Some people ask whether skipping the permit keeps the county from
+        finding out. We do not build that way, and the permit rules stand on
+        their own. See
+        <a href="/utah-basement-finishing-permit/#without">what happens when
+        work is done without a permit</a>.
+      </p>
+
+      <h2 id="math">What it works out to in {taxYear}</h2>
+      <p>
+        These are the county's approved {taxYear} rates for the main tax
+        district in each city, from the
+        <a href={src.taxRates} rel="noopener">Utah County Treasurer</a>:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">City</th>
+              <th scope="col">Tax district</th>
+              <th scope="col">{taxYear} rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              districts.map((d) => (
+                <tr>
+                  <th scope="row">{d.city}</th>
+                  <td>{d.district}</td>
+                  <td>{pct(d.rate)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p>
+        On a primary residence, each added dollar of market value adds 55
+        cents of taxable value. That makes the yearly tax on added market
+        value:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Added value</th>
+              {districts.map((d) => <th scope="col">{d.city}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              steps.map((added) => (
+                <tr>
+                  <th scope="row">{usd(added)}</th>
+                  {districts.map((d) => <td>{taxOn(added, d.rate)}</td>)}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div
+        class="estimator"
+        data-share={TAXABLE_SHARE}
+        data-year={taxYear}
+        data-rates={JSON.stringify(
+          districts.map((d) => ({ city: d.city, rate: d.rate })),
+        )}
+      >
+        <div class="field">
+          <label for="val-added">Market value the county adds</label>
+          <input
+            id="val-added"
+            type="number"
+            inputmode="numeric"
+            min="1000"
+            max="500000"
+            step="1000"
+            value={estimatorDefault}
+          />
+        </div>
+        <p id="val-result" class="estimator__result" aria-live="polite">
+          {usd(estimatorDefault)} of added market value is about
+          {taxOn(estimatorDefault, lehi.rate)} a year in Lehi,
+          {taxOn(estimatorDefault, saratoga.rate)} in Saratoga Springs, and
+          {taxOn(estimatorDefault, eagle.rate)} in Eagle Mountain at
+          {taxYear} rates.
+        </p>
+      </div>
+
+      <p>Three cautions:</p>
+      <ul>
+        <li>
+          <strong>The added value is the assessor's number.</strong> It is
+          not what the project cost, and we cannot tell you what it will be.
+        </li>
+        <li>
+          <strong>Your district may differ.</strong> Some neighborhoods sit
+          in another tax district with a slightly different rate, and Eagle
+          Mountain has several. Look yours up on the Treasurer's page.
+        </li>
+        <li>
+          <strong>Rates are set new every year.</strong> The
+          <a href={src.auditorTaxes} rel="noopener">County Auditor
+          explains</a>
+          how each rate comes from a local government's budget divided by the
+          taxable value in its boundaries.
+        </li>
+      </ul>
+
+      <h2 id="notice">When you see it, and how to appeal</h2>
+      <ul>
+        <li>
+          <strong>The notices.</strong> The valuation notice arrives at the
+          end of July, and the tax notice in November
+          (<a href={src.assessorExemption} rel="noopener">Assessor</a>).
+        </li>
+        <li>
+          <strong>Check the record.</strong> The county's
+          <a href={src.landRecords} rel="noopener">Land Records page</a>
+          shows the property details and appraisal it has for your home.
+        </li>
+        <li>
+          <strong>Appeal by September 15.</strong> Appeals go to the Board of
+          Equalization through the
+          <a href={src.auditorAppeals} rel="noopener">County Auditor</a>.
+          State law sets the deadline at September 15, or 45 days after the
+          notice if that is later
+          (<a href={src.appealLaw} rel="noopener">59-2-1004</a>).
+        </li>
+        <li>
+          <strong>Wrong facts are a listed reason.</strong> One of the
+          county's appeal reasons is a factual error in its records, such as
+          square footage, the number of rooms, or finished square footage.
+        </li>
+        <li>
+          <strong>Bring documents.</strong> The Auditor says appeals with
+          credible documentation, specific to the property, that clearly
+          supports the requested value will see an adjustment.
+        </li>
+      </ul>
+
+      <h2 id="value">Does it add value when you sell?</h2>
+      <p>
+        Fannie Mae buys home loans from lenders, and its
+        <a href={src.fannieGuide} rel="noopener">Selling Guide</a>
+        tells appraisers how to count a home's space. It is a good window
+        into how a finished basement is treated:
+      </p>
+      <ul>
+        <li>
+          <strong>Basement space is counted separately.</strong> A level
+          counts as below grade if any part of it is below ground, whatever
+          the quality of the finish or the size of the windows. A walkout
+          basement is still below grade. Its rooms are left out of the
+          above-grade square footage and room count.
+        </li>
+        <li>
+          <strong>It can still add a lot.</strong> The guide says those rooms
+          may add substantially to a home's value, especially when the finish
+          is high quality. The appraiser reports them on their own line and
+          adjusts for them against comparable sales.
+        </li>
+        <li>
+          <strong>Ceiling height matters.</strong> Under the
+          <a href={src.fannieMeasuring} rel="noopener">measuring standard
+          Fannie Mae requires</a>, finished area needs a ceiling at least 7
+          feet high. A finished room that falls short is reported separately
+          as nonstandard finished area. The building code asks for the same 7
+          feet in living space.
+        </li>
+        <li>
+          <strong>Permits matter.</strong> When an appraiser finds an
+          addition built without the required permit, the guide requires a
+          comment on the quality of the work and its effect on value.
+        </li>
+        <li>
+          <strong>A legal apartment is its own line.</strong> When a home has
+          an accessory dwelling unit, the appraisal has to describe it and
+          analyze its effect on value, and whether the unit can be legally
+          rented is part of the picture. See our
+          <a href="/basement-apartment-rules-utah-county/">basement apartment
+          guide</a>.
+        </li>
+      </ul>
+      <p>
+        How much value? There is no official Utah number. The National
+        Association of Realtors'
+        <a href={src.narReport} rel="noopener">2025 Remodeling Impact
+        Report</a>, a national survey, estimated that converting a basement
+        to living area recovers about {nationalRecovery}% of its cost at
+        resale. The figure compares Realtors' estimates of resale value with
+        remodelers' estimates of cost. It is a national estimate, not a
+        promise for your home. The same report gave the project a Joy Score
+        of 8.8 out of 10.
+      </p>
+
+      <h2 id="together">Putting the two together</h2>
+      <p>
+        The two effects come as a pair. Space that raises what a buyer would
+        pay also raises what the county taxes. In {taxYear} terms, if the
+        assessor added {usd(exampleAdded)} to the market value of a Lehi
+        home, the tax would go up by about
+        {taxOn(exampleAdded, lehi.rate)} a year.
+      </p>
+      <p>
+        What we control is the part that makes the space count: a permit,
+        passed inspections, ceilings at code height, and bedrooms with real
+        <a href="/basement-egress-window-requirements-utah/">egress
+        windows</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="container container--narrow">
+      <span class="eyebrow">Quick Answers</span>
+      <h2>Value and property tax FAQs</h2>
+      <FAQAccordion faqs={valueFaqs} />
+      <p class="more-links">
+        Related guides:
+        <a href="/basement-finishing-cost-utah-county/">what it costs to
+        finish a basement in Utah County</a>
+        and
+        <a href="/utah-basement-finishing-permit/">do you need a permit to
+        finish a basement in Utah?</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container--narrow prose">
+      <h2 id="sources">Sources</h2>
+      <p>
+        Everything on this page comes from the sources below, read on
+        {lastChecked.display}. The dollar figures are our own arithmetic from
+        the county's {taxYear} rates.
+      </p>
+      <ol class="sources">
+        <li>
+          Utah Code:
+          <a href={src.rateOfAssessment} rel="noopener">59-2-103</a>
+          (fair market value as of January 1, and the 45% residential
+          exemption),
+          <a href={src.cyclicalAppraisal} rel="noopener">59-2-303.1</a>
+          (yearly updates and the five year review), and
+          <a href={src.appealLaw} rel="noopener">59-2-1004</a>
+          (appeals).
+        </li>
+        <li>
+          Utah County Assessor:
+          <a href={src.assessorRealProperty} rel="noopener">Real Property</a>
+          and
+          <a href={src.assessorExemption} rel="noopener">Residential
+          Exemption</a>.
+        </li>
+        <li>
+          Utah County Auditor:
+          <a href={src.auditorTaxes} rel="noopener">About Property Taxes</a>
+          and
+          <a href={src.auditorAppeals} rel="noopener">Valuation Appeals</a>.
+        </li>
+        <li>
+          <a href={src.taxRates} rel="noopener">Utah County Treasurer, Tax
+          Rates</a>: approved {taxYear} rates for tax districts
+          {lehi.district} (Lehi), {saratoga.district} (Saratoga Springs), and
+          {eagle.district} (Eagle Mountain).
+        </li>
+        <li>
+          Fannie Mae:
+          <a href={src.fannieGuide} rel="noopener">Selling Guide B4-1.3-05,
+          Improvements Section of the Appraisal Report</a>
+          (June 4, 2025) and
+          <a href={src.fannieMeasuring} rel="noopener">Standardizing Property
+          Measuring Guidelines</a>.
+        </li>
+        <li>
+          National Association of Realtors:
+          <a href={src.narReport} rel="noopener">2025 Remodeling Impact
+          Report</a>
+          (April 9, 2025), listed on its
+          <a href={src.narResearch} rel="noopener">research page</a>. This is
+          an industry survey, not a government source.
+        </li>
+      </ol>
+      <p class="fine">
+        This guide is general information, not tax, legal, or appraisal
+        advice. Tax rates change every year and your tax district may differ.
+        Only the county assessor sets your home's value, and only an
+        appraiser can give an opinion of what it would sell for.
+      </p>
+    </div>
+  </section>
+
+  <CTASection
+    heading="Want a basement that counts?"
+    text="We build with permits, passed inspections, and bedrooms that meet the code. Start with a free walkthrough at your home and you'll have a detailed written bid within 48 hours."
+    withForm
+    formId="value-guide-form"
+  />
+</BaseLayout>
+
+<script>
+  const box = document.querySelector<HTMLElement>(".estimator");
+  const input = document.querySelector<HTMLInputElement>("#val-added");
+  const out = document.querySelector<HTMLElement>("#val-result");
+
+  if (box && input && out) {
+    const share = Number(box.dataset.share);
+    const year = box.dataset.year ?? "";
+    const rates: { city: string; rate: number }[] = JSON.parse(
+      box.dataset.rates ?? "[]",
+    );
+    const usd = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
+
+    const update = () => {
+      const added = Number(input.value);
+      if (!Number.isFinite(added) || added < 1000 || added > 500000) {
+        out.textContent = "Enter an amount between $1,000 and $500,000.";
+        return;
+      }
+      const parts = rates.map(
+        (r, i) =>
+          `${usd(added * share * r.rate)}${i === 0 ? " a year" : ""} in ${r.city}`,
+      );
+      const list =
+        parts.length > 1
+          ? `${parts.slice(0, -1).join(", ")}, and ${parts[parts.length - 1]}`
+          : parts.join("");
+      out.textContent = `${usd(added)} of added market value is about ${list} at ${year} rates.`;
+    };
+
+    input.addEventListener("input", update);
+  }
+</script>
+
+<style>
+  .checked {
+    margin: var(--space-4) 0 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .jump {
+    margin-bottom: var(--space-5);
+    font-size: var(--text-sm);
+  }
+
+  .jump ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+    margin: 0;
+    padding: 0;
+  }
+
+  .jump li {
+    margin: 0;
+  }
+
+  .jump a {
+    display: inline-block;
+    padding: 0.55rem 0;
+  }
+
+  .glance {
+    margin: var(--space-5) 0;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+  }
+
+  .glance ul:last-child,
+  .glance ul:last-child li:last-child {
+    margin-bottom: 0;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    margin: var(--space-4) 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th,
+  td {
+    padding: var(--space-3) var(--space-4) var(--space-3) 0;
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    font-weight: 600;
+    border-bottom-color: var(--color-border-strong);
+  }
+
+  tbody th {
+    font-weight: 600;
+  }
+
+  .estimator {
+    margin: var(--space-5) 0;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+  }
+
+  .estimator .field {
+    max-width: 16rem;
+  }
+
+  .estimator__result {
+    margin: var(--space-4) 0 0;
+    font-weight: 600;
+  }
+
+  .more-links {
+    margin-top: var(--space-5);
+    font-size: var(--text-sm);
+  }
+
+  .sources {
+    font-size: var(--text-sm);
+  }
+
+  .sources li {
+    margin-bottom: var(--space-3);
+  }
+
+  .fine {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+</style>
