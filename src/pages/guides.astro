@@ -1,8 +1,8 @@
 ---
 /**
  * Guides index. Lists every homeowner guide on the site. When a guide page
- * is added, add it to `costGuides`, `guides` (permits) or `codeGuides` below
- * and to the "Guides"
+ * is added, add it to `costGuides`, `planningGuides`, `guides` (permits) or
+ * `codeGuides` below and to the "Guides"
  * section of src/pages/llms.txt.ts.
  */
 import BaseLayout from "@/layouts/BaseLayout.astro";
@@ -23,6 +23,14 @@ const costGuides = [
     href: "/basement-finishing-cost-utah-county/",
     title: "What it costs to finish a basement in Utah County",
     text: "Our planning range per finished square foot, what it works out to by size, what moves the price, and what the city charges for the permit.",
+  },
+];
+
+const planningGuides = [
+  {
+    href: "/basement-finishing-timeline-utah/",
+    title: "How long it takes to finish a basement in Utah",
+    text: "The whole calendar from walkthrough to final inspection, the deadlines Utah law sets for permit review and inspections, and what makes a project run long.",
   },
 ];
 
@@ -74,6 +82,18 @@ const schemas = [breadcrumbSchema(breadcrumbs)];
       <ul class="guide-list">
         {
           costGuides.map((g) => (
+            <li>
+              <a href={g.href}>{g.title}</a>
+              <span>{g.text}</span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <h2>Planning</h2>
+      <ul class="guide-list">
+        {
+          planningGuides.map((g) => (
             <li>
               <a href={g.href}>{g.title}</a>
               <span>{g.text}</span>

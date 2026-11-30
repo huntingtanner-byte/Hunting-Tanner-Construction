@@ -1,0 +1,792 @@
+---
+/**
+ * Timeline guide: how long it takes to finish a basement in Utah.
+ *
+ * Two kinds of numbers are on this page, and they stay separate:
+ *  - `weeks` is Hunting's own published range, the same 6 to 10 weeks of
+ *    construction that is in src/data/faqs.ts and /llms.txt. Only Hunting
+ *    changes it, and it has to change in those places too.
+ *  - `law` is Utah Code 10-20-909: the business days a city has to screen
+ *    and then review a permit application for a house.
+ * Every other fact comes from the Utah Code, the residential code Utah has
+ * adopted, or a city page, linked where it is used and again under Sources.
+ * Do not add a number of days for a construction stage (framing, drywall
+ * and so on): those belong to Hunting. The planner (the <script> at the
+ * bottom) only counts back from these constants. After re-checking the
+ * sources, update `lastChecked` and the guides note in HANDOFF.md.
+ */
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PageIntro from "@/components/PageIntro.astro";
+import CTASection from "@/components/CTASection.astro";
+import FAQAccordion from "@/components/FAQAccordion.astro";
+import { breadcrumbSchema, faqSchema } from "@/lib/schema";
+import type { FAQ } from "@/data/faqs";
+
+const lastChecked = { iso: "2026-11-30", display: "November 30, 2026" };
+
+/** Weeks of construction for most projects. Hunting's numbers. */
+const weeks = { low: 6, high: 10 };
+/** Utah Code 10-20-909, in business days. */
+const law = { screening: 3, review: 14 };
+const permitDays = law.screening + law.review;
+/** Long end of both clocks in calendar weeks, to the nearest half week. */
+const totalWeeks = Math.round((weeks.high + permitDays / 5) * 2) / 2;
+
+const description = `Most of our basement finishes take ${weeks.low} to ${weeks.high} weeks to build. Utah law gives a city ${law.screening} business days to screen a permit application, then ${law.review} to review it.`;
+
+const breadcrumbs = [
+  { name: "Home", path: "/" },
+  { name: "Guides", path: "/guides/" },
+  { name: "Timeline", path: "/basement-finishing-timeline-utah/" },
+];
+
+const src = {
+  planReviewLaw: "https://le.utah.gov/xcode/Title10/Chapter20/10-20-S909.html",
+  businessDay: "https://le.utah.gov/xcode/Title10/Chapter20/10-20-S908.html",
+  countyLaw: "https://le.utah.gov/xcode/Title17/Chapter79/17-79-S810.html",
+  thirdParty: "https://le.utah.gov/xcode/Title15A/Chapter1/15A-1-S105.html",
+  utahAdopted: "https://le.utah.gov/xcode/Title15A/Chapter2/15A-2-S103.html",
+  utahAmendments: "https://le.utah.gov/xcode/Title15A/Chapter3/15A-3-S202.html",
+  ircCh1:
+    "https://codes.iccsafe.org/content/IRC2021P3/chapter-1-scope-and-administration",
+  lehiBuilding: "https://www.lehi-ut.gov/departments/building-and-inspections/",
+  lehiLetter: "https://www.lehi-ut.gov/media/hq2f4xhi/4-way-not-ready.pdf",
+  lehiFinance: "https://www.lehi-ut.gov/departments/finance/",
+  lehiAduApplication:
+    "https://www.lehi-ut.gov/media/l5yfknwj/adu-internal-accessory-dwelling-unit.pdf",
+  lehiPlanningApps:
+    "https://www.lehi-ut.gov/departments/planning-zoning/planning-applications/",
+  ssBasement:
+    "https://www.saratogasprings-ut.gov/225/Obtaining-a-Basement-Permit",
+  ssBuildingPermit:
+    "https://www.saratogasprings-ut.gov/220/Obtaining-a-Building-Permit",
+  ssBuilding: "https://www.saratogasprings-ut.gov/201/Building",
+  ssFees:
+    "https://www.saratogasprings-ut.gov/DocumentCenter/View/1707/Consolidated-Fee-Schedule",
+  ssAduRegistration:
+    "https://www.saratogasprings-ut.gov/DocumentCenter/View/14038/IADU-Registration-Process",
+};
+
+const timelineFaqs: FAQ[] = [
+  {
+    question: "How long does it take to finish a basement in Utah?",
+    answer: `Most of our projects take ${weeks.low} to ${weeks.high} weeks of construction, from the first day of work to the final walkthrough, depending on size and scope. The permit comes before that. Utah law gives a city up to ${permitDays} business days to screen and review a complete application for a house, which is about three and a half weeks.`,
+  },
+  {
+    question: "How long does a basement permit take in Utah?",
+    answer: `State law sets the outer limit. A city has ${law.screening} business days to decide whether your application is complete, then ${law.review} business days to finish the plan review for a one or two family home. That is a ceiling, not a typical time. Neither Lehi nor Saratoga Springs publishes a typical review time for a basement permit.`,
+  },
+  {
+    question: "How fast does the city have to inspect?",
+    answer:
+      "Utah law says that if a city cannot inspect within three business days of the request, the permit applicant may use a third-party inspection firm from the city's approved list, and the city pays that firm. Lehi asks for 24 hours' notice for any inspection.",
+  },
+  {
+    question: "Can the drywall go up before the inspection to save time?",
+    answer:
+      "No. The code requires the rough plumbing, mechanical, gas, and electrical work and the framing to be inspected before they are covered, and it bars work from going past an inspection point until that inspection is approved. If work is covered first, the city decides what it needs to see, and that can mean opening it back up.",
+  },
+  {
+    question: "What if my basement project stalls for a few months?",
+    answer:
+      "Watch the permit. Under the code Utah has adopted, a permit becomes invalid if work does not start within 180 days of the day it was issued, or if more than 180 days pass between inspections once work has started. The building official can extend it in writing, up to 180 days at a time, when asked in writing with good cause.",
+  },
+  {
+    question:
+      "When should I start if I want the basement done by a certain date?",
+    answer: `Count back from the long end of both clocks: ${weeks.high} weeks of construction plus the ${permitDays} business days the law allows for the permit, about ${totalWeeks} weeks in all. The walkthrough, the bid, your decision, and the plan all come before that, so start the conversation earlier still.`,
+  },
+];
+
+const schemas = [breadcrumbSchema(breadcrumbs), faqSchema(timelineFaqs)];
+---
+
+<BaseLayout
+  title="How Long Does It Take to Finish a Basement in Utah? | Utah County Basement Pros"
+  description={description}
+  path="/basement-finishing-timeline-utah/"
+  schemas={schemas}
+>
+  <PageIntro
+    eyebrow="Timeline Guide"
+    heading="How Long It Takes to Finish a Basement in Utah"
+    lede={`Most of our basement finishes take ${weeks.low} to ${weeks.high} weeks of construction. The permit comes first, and Utah law puts a deadline on the city for it. Here is the whole calendar, what the law says about review and inspection times, and what makes a project run long.`}
+    breadcrumbs={breadcrumbs}
+  >
+    <p class="checked">
+      Last checked against state and city sources:
+      <time datetime={lastChecked.iso}>{lastChecked.display}</time>
+    </p>
+  </PageIntro>
+
+  <section class="section">
+    <div class="container container--narrow prose guide">
+      <nav class="jump" aria-label="On this page">
+        <ul>
+          <li><a href="#calendar">The calendar</a></li>
+          <li><a href="#plan">Count back</a></li>
+          <li><a href="#permit">Permit deadlines</a></li>
+          <li><a href="#order">Order of work</a></li>
+          <li><a href="#inspections">Inspections</a></li>
+          <li><a href="#slow">What slows it</a></li>
+          <li><a href="#clock">Permit shelf life</a></li>
+          <li><a href="#cities">Cities</a></li>
+          <li><a href="#sources">Sources</a></li>
+        </ul>
+      </nav>
+
+      <div class="glance">
+        <span class="eyebrow">At a glance</span>
+        <ul>
+          <li>
+            <strong>Construction:</strong>
+            {weeks.low} to {weeks.high} weeks for most of our projects,
+            depending on size and scope.
+          </li>
+          <li>
+            <strong>Written bid:</strong> within 48 hours of the walkthrough.
+          </li>
+          <li>
+            <strong>Permit, by law:</strong> up to {law.screening} business
+            days for the city to check the application, then up to
+            {law.review} more to review the plan.
+          </li>
+          <li>
+            <strong>Inspections, by law:</strong> if the city cannot come
+            within 3 business days, you may use an approved third-party firm.
+          </li>
+          <li>
+            <strong>Permit shelf life:</strong> work has to start within 180
+            days, and no more than 180 days may pass between inspections.
+          </li>
+        </ul>
+      </div>
+
+      <h2 id="calendar">The whole calendar, start to finish</h2>
+      <p>
+        A basement finish runs on two clocks. One is ours: the construction
+        itself. The other belongs to the city: the permit. Here is how they
+        line up.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Step</th>
+              <th scope="col">How long</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Free consultation and walkthrough</th>
+              <td>Scheduled with you</td>
+            </tr>
+            <tr>
+              <th scope="row">Written bid</th>
+              <td>Within 48 hours of the walkthrough</td>
+            </tr>
+            <tr>
+              <th scope="row">Your decision, the plan, and selections</th>
+              <td>Your pace</td>
+            </tr>
+            <tr>
+              <th scope="row">City checks that the application is complete</th>
+              <td>Up to {law.screening} business days, by Utah law</td>
+            </tr>
+            <tr>
+              <th scope="row">City reviews the plan</th>
+              <td>Up to {law.review} more business days, by Utah law</td>
+            </tr>
+            <tr>
+              <th scope="row">
+                Construction, inspections, and the final walkthrough
+              </th>
+              <td>{weeks.low} to {weeks.high} weeks for most projects</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The {weeks.low} to {weeks.high} weeks is our own range for most
+        projects, counted from the first day of construction to the final
+        walkthrough. It moves with the size of the basement and what goes in
+        it. Your proposal includes an estimated timeline for your project,
+        and you get weekly updates once work starts.
+      </p>
+      <p>
+        The two city steps add up to {permitDays} business days at most. That
+        is about three and a half weeks on the calendar, and more if a
+        holiday falls in between. It is a ceiling set by state law, not a
+        typical time. Neither Lehi nor Saratoga Springs publishes a typical
+        review time for a basement permit.
+      </p>
+
+      <h2 id="plan">Count back from the date you want it done</h2>
+      <p>
+        If the basement has to be ready by a certain date, such as a holiday
+        or a move-in, count back from the long end of both clocks:
+        {weeks.high} weeks of construction, then {permitDays} business days
+        for the permit. Together that is about {totalWeeks} weeks.
+      </p>
+      <div
+        class="planner"
+        data-weeks-high={weeks.high}
+        data-weeks-low={weeks.low}
+        data-permit-days={permitDays}
+      >
+        <div class="field">
+          <label for="plan-date">Date you want it done</label>
+          <input id="plan-date" type="date" />
+        </div>
+        <p id="plan-result" class="planner__result" aria-live="polite">
+          Pick a date to see the two dates to plan around.
+        </p>
+      </div>
+      <p>
+        This is planning arithmetic, not a schedule. It does not count
+        holidays. It also leaves out everything before the application: the
+        walkthrough, the bid, your decision, and drawing the plan. Your
+        proposal carries the timeline for your project.
+      </p>
+
+      <h2 id="permit">The permit: the deadlines Utah law sets for the city</h2>
+      <p>
+        Cities and towns in Utah review building permits under one state
+        statute,
+        <a href={src.planReviewLaw} rel="noopener">Utah Code 10-20-909</a>.
+        Its definition of a construction project includes any work that needs
+        a permit on a one or two family home, which is what a basement finish
+        is. It sets two deadlines:
+      </p>
+      <ol>
+        <li>
+          <strong>{law.screening} business days to check the application.</strong>
+          The statute calls this the screening period: the three business
+          days after the day you submit. In that time the city decides
+          whether the application is complete.
+        </li>
+        <li>
+          <strong>{law.review} business days to review the plan.</strong>
+          For a one or two family home or a townhome, the city has to finish
+          its plan review no later than 14 business days after the screening
+          period ends.
+        </li>
+      </ol>
+      <p>
+        A business day is Monday through Friday, not counting federal, state,
+        or city holidays
+        (<a href={src.businessDay} rel="noopener">10-20-908</a>). Homes
+        outside city limits fall under a matching county statute with the
+        same deadlines,
+        <a href={src.countyLaw} rel="noopener">17-79-810</a>.
+      </p>
+      <p>Three details matter in practice:</p>
+      <ul>
+        <li>
+          <strong>An incomplete application can stop the clock.</strong> If
+          the city tells you within the screening period that something is
+          missing, it may pause the clock until you supply it, or reject the
+          application. A rejected application that you send in again starts
+          a new screening period.
+        </li>
+        <li>
+          <strong>You can agree to a different deadline.</strong> The
+          applicant may waive the time limit, or set another one with the
+          city's written consent.
+        </li>
+        <li>
+          <strong>The remedy for a missed deadline is narrow.</strong> If the
+          city runs past the deadline and the plan is stamped by a licensed
+          architect or structural engineer, the city may not enforce its
+          plan review requirement and has to return the plan review fee.
+        </li>
+      </ul>
+      <p>
+        What counts as complete? The statute lists what a complete
+        application contains, from the site plan to the construction
+        drawings. For a basement finish, each city also publishes its own
+        checklist of what to submit. Our
+        <a href="/lehi-basement-finishing-permit/#submit">Lehi</a>
+        and
+        <a href="/saratoga-springs-basement-finishing-permit/#plan">Saratoga
+        Springs</a>
+        guides walk through them.
+      </p>
+      <p>
+        What do the cities say about their own review times? Lehi does not
+        publish one. Saratoga Springs says on its
+        <a href={src.ssBuildingPermit} rel="noopener">building permit
+        page</a>
+        that single family dwellings can be processed in approximately 10
+        working days, and that more complex plans may take longer. That line
+        is about new homes, not basement permits.
+      </p>
+
+      <h2 id="order">Why the work goes in a fixed order</h2>
+      <p>
+        Inside the construction weeks, the order of the work is not up to the
+        contractor. The
+        <a href={src.ircCh1} rel="noopener">residential code</a>
+        Utah has adopted
+        (<a href={src.utahAdopted} rel="noopener">Utah Code 15A-2-103</a>)
+        ties it to inspections:
+      </p>
+      <ol>
+        <li>Framing, plumbing, wiring, ducts, and gas lines go in first.</li>
+        <li>
+          The rough plumbing, mechanical, gas, and electrical work is
+          inspected before any of it is covered (R109.1.2).
+        </li>
+        <li>
+          The framing inspection follows, once those rough inspections are
+          approved and the firestopping is in place (R109.1.4).
+        </li>
+        <li>
+          Insulation comes next. Utah's amendments give the building official
+          authority to inspect it
+          (<a href={src.utahAmendments} rel="noopener">15A-3-202</a>).
+        </li>
+        <li>Drywall, trim, doors, flooring, and fixtures follow.</li>
+        <li>
+          The final inspection happens when the permitted work is complete
+          (R109.1.6).
+        </li>
+      </ol>
+      <p>
+        One rule holds it together. Work may not go past the point of an
+        inspection until that inspection is approved, and anything that fails
+        has to be corrected before it is covered (R109.4). So a project
+        cannot save time by hanging drywall early. What does save time is
+        being ready for each inspection the first time.
+      </p>
+
+      <h2 id="inspections">How fast the city has to inspect</h2>
+      <p>
+        The same statute covers inspections
+        (<a href={src.planReviewLaw} rel="noopener">10-20-909</a>):
+      </p>
+      <ul>
+        <li>
+          <strong>Three business days.</strong> If the city cannot inspect
+          within three business days of the request, the permit applicant may
+          hire a third-party inspection firm from the city's approved list.
+        </li>
+        <li>
+          <strong>The city pays that firm.</strong> You first tell the city
+          which firm you are using. The firm sends its report to the city,
+          and the city pays for the inspection
+          (<a href={src.thirdParty} rel="noopener">15A-1-105</a>).
+        </li>
+        <li>
+          <strong>A later date is your choice.</strong> If you ask for an
+          inspection on a date more than three days out, the city inspects on
+          the date you asked for.
+        </li>
+        <li>
+          <strong>Problems come in writing, the same day.</strong> If the
+          inspector finds a code violation, the permit holder gets written
+          notice that day listing each one.
+        </li>
+      </ul>
+      <p>
+        The permit holder asks for each inspection when the work is ready,
+        and has to give the inspector access (R109.3). On our projects,
+        permits and inspections are coordinated as part of the job.
+      </p>
+
+      <h2 id="slow">What makes a basement finish run long</h2>
+      <ul>
+        <li>
+          <strong>An incomplete permit application.</strong> It can pause the
+          city's clock or be rejected. Saratoga Springs tells applicants to
+          complete the portal application in full and provide all the
+          documents
+          <a href={src.ssBasement} rel="noopener">to avoid delay</a>.
+        </li>
+        <li>
+          <strong>Changing the plan after it is approved.</strong> Saratoga
+          Springs requires any change from the approved plans to be
+          resubmitted to the building department
+          <a href={src.ssBuildingPermit} rel="noopener">before the change is
+          made</a>, and its
+          <a href={src.ssFees} rel="noopener">fee schedule</a>
+          charges $47 an hour, one hour minimum, for the added plan review.
+        </li>
+        <li>
+          <strong>Calling for an inspection too early.</strong> Lehi charges
+          a $100 reinspection fee when a project is clearly not ready
+          (<a href={src.lehiBuilding} rel="noopener">Building and
+          Inspections</a>), and Saratoga Springs charges $47 an hour, one
+          hour minimum. The bigger cost is time, because the next stage waits
+          for the repeat visit.
+        </li>
+        <li>
+          <strong>Selections made late.</strong> Selections like flooring and
+          fixtures have to be chosen and ordered before the crew needs them.
+          Our written scope lists the selections you need to make, so they
+          are not discovered in the middle of the project.
+        </li>
+        <li>
+          <strong>A bigger scope.</strong> Our range runs from {weeks.low} to
+          {weeks.high} weeks because size and scope differ. A bathroom, a wet
+          bar or kitchenette, or bedrooms that need
+          <a href="/basement-egress-window-requirements-utah/">egress
+          windows</a>
+          are more work than an open family room. The same items
+          <a href="/basement-finishing-cost-utah-county/#moves">move the
+          price</a>.
+        </li>
+        <li>
+          <strong>A basement apartment.</strong> An accessory dwelling unit
+          needs a city approval on top of the building permit. Lehi says its
+          review of an
+          <a href={src.lehiAduApplication} rel="noopener">internal accessory
+          dwelling unit application</a>
+          takes 5 business days or less when the application is complete.
+          Saratoga Springs says most
+          <a href={src.ssAduRegistration} rel="noopener">registration
+          applications</a>
+          get a response within 10 to 12 business days. Our
+          <a href="/lehi-basement-finishing-permit/#adu">Lehi</a>
+          and
+          <a href="/saratoga-springs-basement-finishing-permit/#iadu">Saratoga
+          Springs</a>
+          guides cover the rules.
+        </li>
+      </ul>
+
+      <h2 id="clock">How long a permit stays good</h2>
+      <p>
+        A permit does not stay open forever. Under the code Utah has adopted,
+        it becomes invalid if work does not start within 180 days of the day
+        it was issued. Once work has started, it becomes invalid if more than
+        180 days pass between inspections. The building official can extend
+        it in writing, up to 180 days at a time, when you ask in writing and
+        show good cause
+        (<a href={src.ircCh1} rel="noopener">R105.5</a>).
+      </p>
+      <p>
+        This matters most when a homeowner finishes a basement a little at a
+        time. If the work is going to sit, talk to the building department
+        about an extension before the 180 days run out.
+      </p>
+
+      <h2 id="cities">What Lehi and Saratoga Springs publish</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Topic</th>
+              <th scope="col">Lehi</th>
+              <th scope="col">Saratoga Springs</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Basement permit review time</th>
+              <td>Not published</td>
+              <td>Not published</td>
+            </tr>
+            <tr>
+              <th scope="row">Requesting an inspection</th>
+              <td>Phone only</td>
+              <td>Phone or email</td>
+            </tr>
+            <tr>
+              <th scope="row">Notice</th>
+              <td>24 hours</td>
+              <td>None posted</td>
+            </tr>
+            <tr>
+              <th scope="row">Canceling</th>
+              <td>By 3:00 p.m. the day before</td>
+              <td>None posted</td>
+            </tr>
+            <tr>
+              <th scope="row">Reinspection fee</th>
+              <td>$100</td>
+              <td>$47 an hour, 1 hour minimum</td>
+            </tr>
+            <tr>
+              <th scope="row">Basement apartment review</th>
+              <td>5 business days or less when complete</td>
+              <td>Most answered in 10 to 12 business days</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        "None posted" means we did not find the rule on the city's building
+        pages. Saratoga Springs also notes that it does a limited number of
+        inspections on Fridays
+        (<a href={src.ssBuilding} rel="noopener">Building Department</a>).
+        Lehi's cancellation rule is from a
+        <a href={src.lehiLetter} rel="noopener">2022 letter from its Building
+        Official</a>, which says a same-day cancellation is treated as not
+        ready. Phone numbers and the rest of each city's process are in our
+        <a href="/lehi-basement-finishing-permit/#inspections">Lehi</a>
+        and
+        <a href="/saratoga-springs-basement-finishing-permit/#inspections">Saratoga
+        Springs</a>
+        permit guides.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="container container--narrow">
+      <span class="eyebrow">Quick Answers</span>
+      <h2>Basement timeline FAQs</h2>
+      <FAQAccordion faqs={timelineFaqs} />
+      <p class="more-links">
+        Related guides:
+        <a href="/basement-finishing-cost-utah-county/">what it costs to
+        finish a basement in Utah County</a>
+        and
+        <a href="/utah-basement-finishing-permit/">do you need a permit to
+        finish a basement in Utah?</a>
+        For what happens at each stage, see
+        <a href="/process/">our six-step process</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container--narrow prose">
+      <h2 id="sources">Sources</h2>
+      <p>
+        The {weeks.low} to {weeks.high} week range and the 48 hour bid are our
+        own. Everything else on this page comes from the sources below, read
+        on {lastChecked.display}.
+      </p>
+      <ol class="sources">
+        <li>
+          <a href={src.planReviewLaw} rel="noopener">Utah Code 10-20-909</a>:
+          the screening period, the plan review deadline, and the inspection
+          rules for cities and towns. Business day is defined in
+          <a href={src.businessDay} rel="noopener">10-20-908</a>.
+        </li>
+        <li>
+          <a href={src.countyLaw} rel="noopener">Utah Code 17-79-810</a>: the
+          matching statute for counties.
+        </li>
+        <li>
+          <a href={src.thirdParty} rel="noopener">Utah Code 15A-1-105</a>:
+          third-party inspection firms.
+        </li>
+        <li>
+          <a href={src.utahAdopted} rel="noopener">Utah Code 15A-2-103</a>
+          and
+          <a href={src.utahAmendments} rel="noopener">15A-3-202</a>: the
+          adopted residential code and Utah's amendments to it.
+        </li>
+        <li>
+          <a href={src.ircCh1} rel="noopener">2021 International Residential
+          Code, Chapter 1</a>: permit expiration (R105.5) and inspections
+          (R109).
+        </li>
+        <li>
+          <a href={src.lehiBuilding} rel="noopener">Lehi City, Building and
+          Inspections</a>: how inspections are scheduled, and the
+          <a href={src.lehiLetter} rel="noopener">2022 letter from the
+          Building Official</a>. The $100 reinspection fee is in the FY 2027
+          fee schedule on the
+          <a href={src.lehiFinance} rel="noopener">Finance page</a>.
+        </li>
+        <li>
+          <a href={src.lehiPlanningApps} rel="noopener">Lehi City, Planning
+          Applications</a>: the
+          <a href={src.lehiAduApplication} rel="noopener">internal accessory
+          dwelling unit application</a>.
+        </li>
+        <li>
+          City of Saratoga Springs:
+          <a href={src.ssBasement} rel="noopener">Obtaining a Basement
+          Permit</a>,
+          <a href={src.ssBuildingPermit} rel="noopener">Obtaining a Building
+          Permit</a>, the
+          <a href={src.ssBuilding} rel="noopener">Building Department</a>
+          page, the
+          <a href={src.ssFees} rel="noopener">Consolidated Fee Schedule</a>,
+          and the
+          <a href={src.ssAduRegistration} rel="noopener">accessory dwelling
+          unit registration packet</a>.
+        </li>
+      </ol>
+      <p class="fine">
+        This guide is general information, not legal advice, and it does not
+        replace your city's building department. The statute's deadlines can
+        be paused or changed in ways this page only summarizes. The count
+        back dates are our own arithmetic, not a promise. Confirm current
+        requirements with your city.
+      </p>
+    </div>
+  </section>
+
+  <CTASection
+    heading="Want a real timeline for your basement?"
+    text="Your proposal includes an estimated timeline for your project. Start with a free walkthrough at your home and you'll have a detailed written bid within 48 hours."
+    withForm
+    formId="timeline-guide-form"
+  />
+</BaseLayout>
+
+<script>
+  const box = document.querySelector<HTMLElement>(".planner");
+  const input = document.querySelector<HTMLInputElement>("#plan-date");
+  const out = document.querySelector<HTMLElement>("#plan-result");
+
+  if (box && input && out) {
+    const weeksHigh = Number(box.dataset.weeksHigh);
+    const weeksLow = Number(box.dataset.weeksLow);
+    const permitDays = Number(box.dataset.permitDays);
+    const empty = (out.textContent ?? "").trim();
+
+    const fmt = (d: Date) =>
+      d.toLocaleDateString("en-US", {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      });
+
+    const update = () => {
+      const [y, m, d] = input.value.split("-").map(Number);
+      if (!y || !m || !d || y < 2000) {
+        out.textContent = empty;
+        return;
+      }
+
+      // Local dates, so the day the visitor picked is the day shown.
+      const done = new Date(y, m - 1, d);
+      const start = new Date(y, m - 1, d - weeksHigh * 7);
+
+      // Step back one business day at a time (Monday to Friday).
+      const apply = new Date(start);
+      let left = permitDays;
+      while (left > 0) {
+        apply.setDate(apply.getDate() - 1);
+        const day = apply.getDay();
+        if (day !== 0 && day !== 6) left -= 1;
+      }
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      out.textContent =
+        apply < today
+          ? `Counting back from the long end, the permit application would have gone in by ${fmt(apply)}, which has passed. A project at the short end of our range takes ${weeksLow} weeks, so it may still be possible. Call us and we will tell you honestly.`
+          : `To be done by ${fmt(done)}, plan to start construction by ${fmt(start)} and to have the permit application in by ${fmt(apply)}.`;
+    };
+
+    input.addEventListener("input", update);
+    input.addEventListener("change", update);
+  }
+</script>
+
+<style>
+  .checked {
+    margin: var(--space-4) 0 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .jump {
+    margin-bottom: var(--space-5);
+    font-size: var(--text-sm);
+  }
+
+  .jump ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+    margin: 0;
+    padding: 0;
+  }
+
+  .jump li {
+    margin: 0;
+  }
+
+  .jump a {
+    display: inline-block;
+    padding: 0.55rem 0;
+  }
+
+  .glance {
+    margin: var(--space-5) 0;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+  }
+
+  .glance ul:last-child,
+  .glance ul:last-child li:last-child {
+    margin-bottom: 0;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    margin: var(--space-4) 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th,
+  td {
+    padding: var(--space-3) var(--space-4) var(--space-3) 0;
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    font-weight: 600;
+    border-bottom-color: var(--color-border-strong);
+  }
+
+  tbody th {
+    font-weight: 600;
+  }
+
+  .planner {
+    margin: var(--space-5) 0;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+  }
+
+  .planner .field {
+    max-width: 16rem;
+  }
+
+  .planner__result {
+    margin: var(--space-4) 0 0;
+    font-weight: 600;
+  }
+
+  .more-links {
+    margin-top: var(--space-5);
+    font-size: var(--text-sm);
+  }
+
+  .sources {
+    font-size: var(--text-sm);
+  }
+
+  .sources li {
+    margin-bottom: var(--space-3);
+  }
+
+  .fine {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+</style>
