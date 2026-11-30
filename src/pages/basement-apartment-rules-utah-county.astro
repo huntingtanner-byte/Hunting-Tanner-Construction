@@ -1,0 +1,802 @@
+---
+/**
+ * ADU guide: basement apartment rules under Utah law and in Lehi, Saratoga
+ * Springs, and Eagle Mountain.
+ *
+ * Same sourcing rule as the permit guides. Every fact comes from the Utah
+ * Code, Utah's amendments to the residential code, or a city's own code and
+ * pages, linked where it is used and again under Sources. Where a city
+ * publishes nothing, the page says so.
+ *
+ * Keep the business's own stance: we can build a basement to apartment
+ * standards, but whether it may be rented as a separate unit is the city's
+ * decision. Do not promise an approval, and do not add rent or income
+ * figures. After re-checking the sources, update `lastChecked` and the
+ * guides note in HANDOFF.md.
+ */
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PageIntro from "@/components/PageIntro.astro";
+import CTASection from "@/components/CTASection.astro";
+import FAQAccordion from "@/components/FAQAccordion.astro";
+import { breadcrumbSchema, faqSchema } from "@/lib/schema";
+import type { FAQ } from "@/data/faqs";
+
+const lastChecked = { iso: "2026-11-30", display: "November 30, 2026" };
+
+const description =
+  "What Utah law allows for a basement apartment, and what Lehi, Saratoga Springs, and Eagle Mountain each require: fees, parking, entrances, and rental rules.";
+
+const breadcrumbs = [
+  { name: "Home", path: "/" },
+  { name: "Guides", path: "/guides/" },
+  { name: "Basement Apartments", path: "/basement-apartment-rules-utah-county/" },
+];
+
+const src = {
+  stateLaw: "https://le.utah.gov/xcode/Title10/Chapter21/10-21-S303.html",
+  stateDefinitions: "https://le.utah.gov/xcode/Title10/Chapter21/10-21-S101.html",
+  utahAmendments: "https://le.utah.gov/xcode/Title15A/Chapter3/15A-3-S202.html",
+  utahMechanical: "https://le.utah.gov/xcode/Title15A/Chapter3/15A-3-S204.html",
+  utahElectrical: "https://le.utah.gov/xcode/Title15A/Chapter3/15A-3-S206.html",
+  ircCh3:
+    "https://codes.iccsafe.org/content/IRC2021P3/chapter-3-building-planning",
+  lehiFaq:
+    "https://www.lehi-ut.gov/media/1jmjx1gy/accessory-dwelling-units-faqs-062226.pdf",
+  lehiApplication:
+    "https://www.lehi-ut.gov/media/l5yfknwj/adu-internal-accessory-dwelling-unit.pdf",
+  lehiPlanningApps:
+    "https://www.lehi-ut.gov/departments/planning-zoning/planning-applications/",
+  ssCode:
+    "https://www.saratogasprings-ut.gov/DocumentCenter/View/1389/1920-Internal-Accessory-Dwelling-Units-IADUs",
+  ssFaq:
+    "https://www.saratogasprings-ut.gov/1008/FAQs-for-Accessory-Units-Renting",
+  ssRegistration:
+    "https://www.saratogasprings-ut.gov/DocumentCenter/View/14038/IADU-Registration-Process",
+  emCode:
+    "https://www.codepublishing.com/UT/EagleMountain/html/EagleMountain17/EagleMountain1770.html",
+  emZones:
+    "https://www.codepublishing.com/UT/EagleMountain/html/EagleMountain17/EagleMountain1725.html",
+  emSecondKitchen:
+    "https://www.codepublishing.com/UT/EagleMountain/html/EagleMountain17/EagleMountain1769.html",
+  emAduPage: "https://eaglemountain.gov/what-you-need-to-know-about-adus/",
+  emChecklist:
+    "https://eaglemountain.gov/wp-content/uploads/2025/11/adu-checklist.pdf",
+  emPlanning: "https://eaglemountain.gov/government/planning-department/",
+};
+
+/** The numbers that differ by city. Each is from that city's own source. */
+const compare = [
+  {
+    label: "City fee",
+    lehi: "$25",
+    saratoga: "$50",
+    eagle: "$230",
+  },
+  {
+    label: "Parking",
+    lehi: "1 stall",
+    saratoga: "1 stall",
+    eagle: "2 vehicles",
+  },
+  {
+    label: "Lot size",
+    lehi: "6,000 sq ft or more",
+    saratoga: "Over 6,000 sq ft",
+    eagle: "None listed",
+  },
+  {
+    label: "City review",
+    lehi: "5 business days or less",
+    saratoga: "10 to 12 business days",
+    eagle: "Not published",
+  },
+];
+
+const aduFaqs: FAQ[] = [
+  {
+    question: "Can I legally rent out my basement in Utah?",
+    answer:
+      "Often, yes. State law makes one internal accessory dwelling unit a permitted use in areas zoned primarily for homes, when it is inside a detached single-family home that is the owner's primary residence. Cities may add conditions the law lists, such as parking, a rental permit, and a minimum lot size, and may prohibit these units in part of the city. You need a building permit for the work and your city's approval for the unit.",
+  },
+  {
+    question: "Do I have to live in the house to rent the basement?",
+    answer:
+      "In Lehi, Saratoga Springs, and Eagle Mountain, yes. Each requires the owner to live in the home, in either the main unit or the apartment. Saratoga Springs allows a temporary absence of three years or less for a job assignment, sabbatical, military service, or voluntary service. State law lets a city prohibit renting one of these units when the home is not the owner's primary residence.",
+  },
+  {
+    question: "Can I use a basement apartment as a short-term rental?",
+    answer:
+      "Not in these three cities. Lehi, Saratoga Springs, and Eagle Mountain each bar renting an accessory dwelling unit for less than 30 days, and state law lets cities do that. The state's own definition of an internal accessory dwelling unit is a unit offered for long-term rental of 30 consecutive days or longer.",
+  },
+  {
+    question: "How much parking does a basement apartment need?",
+    answer:
+      "Lehi requires one off-street stall of at least 9 by 20 feet that is separate from, and not in tandem with, the home's required parking. Saratoga Springs requires one paved off-street stall of at least 9 by 18 feet behind the front property line, and street parking does not count. Eagle Mountain requires off-street parking for two vehicles on a hard surface, and the driveway in front of the garage does not count.",
+  },
+  {
+    question: "Is a second kitchen in the basement an apartment?",
+    answer:
+      "Not by itself. Saratoga Springs says a second kitchen does not count as an internal accessory dwelling unit, but you may not split the house into two units without the permit and the other requirements. In Eagle Mountain, a second kitchen that will not be rented needs a recorded second kitchen agreement instead of an ADU permit. Lehi treats a space as an ADU when it has a separate entrance, a physical separation from the home, and its own cooking, eating, bathroom, and sleeping space.",
+  },
+  {
+    question: "What happens if I rent a basement apartment that is not approved?",
+    answer:
+      "State law lets a city send a written notice, give you time to fix the problem, and then hold a lien on the property of up to $100 for each day the violation continues. Saratoga Springs says an unregistered unit is not legal or approved and allows fines. Eagle Mountain says a unit built without its permit is illegal until a permit is approved.",
+  },
+];
+
+const schemas = [breadcrumbSchema(breadcrumbs), faqSchema(aduFaqs)];
+---
+
+<BaseLayout
+  title="Basement Apartment (ADU) Rules in Utah County | Utah County Basement Pros"
+  description={description}
+  path="/basement-apartment-rules-utah-county/"
+  schemas={schemas}
+>
+  <PageIntro
+    eyebrow="ADU Guide"
+    heading="Basement Apartment Rules in Lehi, Saratoga Springs, and Eagle Mountain"
+    lede="Utah law makes a basement apartment a permitted use in areas zoned for homes, and it lets each city add conditions and set aside areas where they are not allowed. Here is what the state allows, what each of these three cities requires, and what the building code asks of the apartment itself."
+    breadcrumbs={breadcrumbs}
+  >
+    <p class="checked">
+      Last checked against state and city sources:
+      <time datetime={lastChecked.iso}>{lastChecked.display}</time>
+    </p>
+  </PageIntro>
+
+  <section class="section">
+    <div class="container container--narrow prose guide">
+      <nav class="jump" aria-label="On this page">
+        <ul>
+          <li><a href="#difference">Ready or legal</a></li>
+          <li><a href="#state">State law</a></li>
+          <li><a href="#cities">Side by side</a></li>
+          <li><a href="#lehi">Lehi</a></li>
+          <li><a href="#saratoga-springs">Saratoga Springs</a></li>
+          <li><a href="#eagle-mountain">Eagle Mountain</a></li>
+          <li><a href="#code">Building code</a></li>
+          <li><a href="#steps">Steps</a></li>
+          <li><a href="#unapproved">If not approved</a></li>
+          <li><a href="#sources">Sources</a></li>
+        </ul>
+      </nav>
+
+      <div class="glance">
+        <span class="eyebrow">At a glance</span>
+        <ul>
+          <li>
+            <strong>State law:</strong> one basement apartment is a permitted
+            use in areas zoned for homes, in a detached single-family home
+            the owner lives in.
+          </li>
+          <li>
+            <strong>Cities add conditions:</strong> parking, a single-family
+            look, owner occupancy, and a city approval.
+          </li>
+          <li>
+            <strong>Two approvals:</strong> a building permit for the work,
+            and the city's approval for the unit.
+          </li>
+          <li>
+            <strong>City fees:</strong> $25 in Lehi, $50 in Saratoga Springs,
+            $230 in Eagle Mountain, on top of the building permit.
+          </li>
+          <li>
+            <strong>Shortest rental:</strong> 30 days in all three cities.
+          </li>
+          <li>
+            <strong>Not approved:</strong> state law allows a lien of up to
+            $100 a day after notice and time to fix it.
+          </li>
+        </ul>
+      </div>
+
+      <h2 id="difference">Apartment-ready and legal to rent are two different things</h2>
+      <p>
+        A bedroom, a bathroom, and a kitchenette in the basement make a
+        comfortable place for family. Under a building permit, that is
+        ordinary basement finishing. It becomes an accessory dwelling unit,
+        or ADU, when it works as a separate home. Utah law calls the kind
+        inside a house an internal accessory dwelling unit.
+      </p>
+      <p>Each city draws the line a little differently:</p>
+      <ul>
+        <li>
+          <strong>Lehi.</strong> An ADU has all three of these: a separate
+          entrance, a physical separation from the main home, and its own
+          cooking, eating, bathroom, and sleeping space. The city's
+          <a href={src.lehiFaq} rel="noopener">ADU FAQ</a>
+          says the people living there do not need to be related to the
+          owner, because an ADU is about how the home is built.
+        </li>
+        <li>
+          <strong>Saratoga Springs.</strong> The city's
+          <a href={src.ssFaq} rel="noopener">FAQ page</a>
+          says a second kitchen does not count as an internal accessory
+          dwelling unit. But you may not split the house into two units
+          without the permit and the other requirements.
+        </li>
+        <li>
+          <strong>Eagle Mountain.</strong> The city's
+          <a href={src.emPlanning} rel="noopener">Planning Department
+          page</a>
+          says an ADU permit is required if you will rent the unit to someone
+          who is not related to you. If you will not rent it, a second
+          kitchen needs a recorded second kitchen agreement instead.
+        </li>
+      </ul>
+      <p>
+        So the first question is not what to build. It is how the space will
+        be used. We can build a basement to apartment standards. Whether it
+        may be rented as a separate unit is the city's decision for your
+        lot.
+      </p>
+
+      <h2 id="state">What Utah law says</h2>
+      <p>
+        The rule is
+        <a href={src.stateLaw} rel="noopener">Utah Code 10-21-303</a>. In any
+        area zoned primarily for residential use, one internal accessory
+        dwelling unit inside a primary dwelling is a permitted use. Two
+        <a href={src.stateDefinitions} rel="noopener">definitions</a>
+        do a lot of work:
+      </p>
+      <ul>
+        <li>
+          <strong>Internal</strong> means created inside the home's existing
+          footprint, to offer a long-term rental of 30 consecutive days or
+          longer.
+        </li>
+        <li>
+          <strong>Primary dwelling</strong> means a detached single-family
+          home that is the owner's primary residence. That leaves out
+          townhomes and duplexes, and Lehi and Eagle Mountain say so
+          directly.
+        </li>
+      </ul>
+      <p>
+        A city may not restrict one of these units by its size compared with
+        the home, by street frontage, or by requiring a connection to the
+        inside of the home. The statute then lists what a city may do:
+      </p>
+      <ul>
+        <li>Require one more on-site parking space.</li>
+        <li>Require the home to keep the look of a single-family house.</li>
+        <li>Require a permit or license to rent the unit.</li>
+        <li>Prohibit a unit on a lot of 6,000 square feet or less.</li>
+        <li>
+          Prohibit units in zoning districts that cover up to 25% of the
+          city's residential area. Newly built units on plats approved on or
+          after October 1, 2021 are protected from that.
+        </li>
+        <li>Prohibit renting for less than 30 consecutive days.</li>
+        <li>
+          Prohibit renting when the home is not the owner's primary
+          residence.
+        </li>
+        <li>Prohibit a separate utility meter.</li>
+      </ul>
+      <p>
+        The unit also has to meet the building, health, and fire codes.
+      </p>
+
+      <h2 id="cities">The three cities side by side</h2>
+      <p>
+        All three require the owner to live in the home, allow one unit per
+        lot, and bar rentals of less than 30 days. These are the numbers that
+        differ:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Topic</th>
+              <th scope="col">Lehi</th>
+              <th scope="col">Saratoga Springs</th>
+              <th scope="col">Eagle Mountain</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              compare.map((row) => (
+                <tr>
+                  <th scope="row">{row.label}</th>
+                  <td>{row.lehi}</td>
+                  <td>{row.saratoga}</td>
+                  <td>{row.eagle}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The city fee is for the ADU approval only. The building permit fee is
+        separate. The review times are the cities' own statements about the
+        ADU approval, not the building permit.
+      </p>
+
+      <h3 id="lehi">Lehi</h3>
+      <p>
+        From the city's
+        <a href={src.lehiFaq} rel="noopener">ADU FAQ</a>
+        and its
+        <a href={src.lehiApplication} rel="noopener">internal ADU
+        application</a>:
+      </p>
+      <ul>
+        <li>
+          <strong>Where.</strong> Owner-occupied single-family homes on lots
+          of at least 6,000 square feet. Not townhomes, duplexes, or other
+          multi-family housing. The city tells owners to verify zoning with
+          the Planning Division, and its
+          <a href={src.lehiPlanningApps} rel="noopener">Planning Applications
+          page</a>
+          links a map of restricted areas.
+        </li>
+        <li>
+          <strong>Parking.</strong> One off-street stall, at least 9 by 20
+          feet, separate from and not in tandem with the home's required
+          parking.
+        </li>
+        <li>
+          <strong>Entrance.</strong> A separate entrance, with a lighted,
+          hard-surface walkway from the parking area to it.
+        </li>
+        <li>
+          <strong>Owner.</strong> The owner must live in the home as long as
+          the ADU is occupied. A notarized Declaration of Owner Occupancy is
+          recorded with the Utah County Recorder as a deed restriction.
+        </li>
+        <li>
+          <strong>Paperwork.</strong> A building permit, plus the $25
+          application to the Planning Division with a floor plan and a site
+          plan. When there is new construction or remodel work, the
+          application asks for the final inspection report or certificate of
+          occupancy. The city says staff review takes 5 business days or less
+          once the application is complete.
+        </li>
+        <li>
+          <strong>Size.</strong> No size limit for an internal ADU.
+        </li>
+        <li>
+          <strong>Selling.</strong> The ADU stays legal once the new owner
+          signs and records a new Declaration of Owner Occupancy.
+        </li>
+      </ul>
+      <p>
+        More on the building permit itself is in our
+        <a href="/lehi-basement-finishing-permit/">Lehi permit guide</a>.
+      </p>
+
+      <h3 id="saratoga-springs">Saratoga Springs</h3>
+      <p>
+        From
+        <a href={src.ssCode} rel="noopener">Chapter 19.20 of the Land
+        Development Code</a>, the city's
+        <a href={src.ssFaq} rel="noopener">FAQ page</a>, and its
+        <a href={src.ssRegistration} rel="noopener">ADU registration
+        packet</a>:
+      </p>
+      <ul>
+        <li>
+          <strong>Where.</strong> Check the city's map first. It sorts
+          neighborhoods into IADU Allowed, IADU Prohibited, and IADU
+          Potential, and the registration packet says most plats recorded
+          before October 1, 2021 are not eligible. The lot has to be greater
+          than 6,000 square feet. The city adds that an HOA may prohibit a
+          unit where the city allows one.
+        </li>
+        <li>
+          <strong>Parking.</strong> One paved off-street stall for the unit,
+          at least 9 by 18 feet, behind the front property line, on top of
+          the home's required parking. Street parking does not count.
+        </li>
+        <li>
+          <strong>Entrance.</strong> A separate exterior entrance that meets
+          the zone's setbacks.
+        </li>
+        <li>
+          <strong>What the unit needs.</strong> A sleeping area, a kitchen
+          where food can be stored, prepared, and cooked, and a bathroom with
+          a toilet, a sink, and a tub or shower.
+        </li>
+        <li>
+          <strong>Owner.</strong> The owner lives in either unit. The code
+          allows a temporary absence of three years or less for a job
+          assignment, sabbatical, military service, or voluntary service.
+        </li>
+        <li>
+          <strong>Paperwork.</strong> Register the unit with the city for a
+          $50 review fee, in addition to the building permit, and get an
+          occupancy permit before anyone moves in. The packet says most
+          applications get a response within 10 to 12 business days after
+          they are routed to staff.
+        </li>
+        <li>
+          <strong>Address and utilities.</strong> The unit is addressed as
+          unit B. Separate water, gas, and electric meters are allowed, in
+          the owner's name.
+        </li>
+      </ul>
+      <p>
+        More on the building permit itself is in our
+        <a href="/saratoga-springs-basement-finishing-permit/">Saratoga
+        Springs permit guide</a>.
+      </p>
+
+      <h3 id="eagle-mountain">Eagle Mountain</h3>
+      <p>
+        From
+        <a href={src.emCode} rel="noopener">Chapter 17.70 of the Eagle
+        Mountain Municipal Code</a>, the city's
+        <a href={src.emAduPage} rel="noopener">ADU permit page</a>, and its
+        <a href={src.emChecklist} rel="noopener">ADU checklist</a>:
+      </p>
+      <ul>
+        <li>
+          <strong>Where.</strong> Single-family homes only, not townhomes,
+          duplexes, or other multi-family housing. The city's
+          <a href={src.emZones} rel="noopener">land use table</a>
+          lists an ADU inside the home as a permitted use in every
+          residential zone except the two multi-family zones. The ADU chapter
+          lists no minimum lot size for a unit inside the home.
+        </li>
+        <li>
+          <strong>Entrance.</strong> A basement unit needs its own exterior
+          entrance on the side or the rear of the house. A connection to the
+          inside of the main home is not required.
+        </li>
+        <li>
+          <strong>Parking.</strong> Off-street parking for two vehicles, on a
+          hard surface. The driveway in front of the garage does not count.
+          Tenants may not park on the street in front of a neighbor's
+          property.
+        </li>
+        <li>
+          <strong>Path out.</strong> The site plan has to show a 36-inch-wide
+          clear path from the unit's exit to the street or sidewalk.
+        </li>
+        <li>
+          <strong>Kitchen.</strong> The floor plan has to show the kitchen
+          sink and a 220-volt outlet or gas line for the stove.
+        </li>
+        <li>
+          <strong>Who lives there.</strong> The owner lives in the main home
+          or the unit. The tenants have to be related to each other, or be no
+          more than two unrelated people living as one household. Subleasing
+          is not allowed.
+        </li>
+        <li>
+          <strong>Paperwork.</strong> An ADU permit from the Planning
+          Division, $230, in addition to the building permit. The code also
+          requires building permits for a basement that was finished earlier
+          without one. The city does not publish a review time.
+        </li>
+        <li>
+          <strong>Address and utilities.</strong> The unit is addressed as
+          unit B, and city utilities stay in the owner's name.
+        </li>
+        <li>
+          <strong>Selling.</strong> The permit stays valid after a sale as
+          long as the unit stays in compliance.
+        </li>
+      </ul>
+      <p>
+        <strong>Not renting it?</strong> Eagle Mountain has a separate rule
+        for a
+        <a href={src.emSecondKitchen} rel="noopener">second kitchen or
+        kitchenette</a>
+        with a water connection and a 220-volt outlet or gas connection. The
+        owner signs an agreement that the home will not be turned into two
+        units, and it is recorded with the Utah County Recorder before the
+        building permit is issued. The inside of the home has to stay open
+        between the kitchen and the rest of the house, with no keyed or
+        deadbolt locks in between.
+      </p>
+
+      <h2 id="code">What the building code asks of the apartment</h2>
+      <p>
+        State law and all three cities require the unit to meet the building
+        and fire codes. A basement apartment is built under the residential
+        code Utah has adopted, with a few
+        <a href={src.utahAmendments} rel="noopener">Utah amendments</a>
+        written for these units:
+      </p>
+      <ul>
+        <li>
+          <strong>A way out.</strong> New bedrooms in an existing basement
+          need an emergency escape and rescue opening, and Utah adds
+          accessory dwelling units to that rule. Each bedroom needs its own.
+          Our
+          <a href="/basement-egress-window-requirements-utah/">egress window
+          guide</a>
+          has the sizes.
+        </li>
+        <li>
+          <strong>Separation from the main home.</strong> The
+          <a href={src.ircCh3} rel="noopener">code's default</a>
+          for two dwelling units in one building is a one-hour fire-rated
+          wall and floor between them. Utah exempts an ADU from that when the
+          shared walls have at least 1/2-inch drywall on each side and the
+          floor above has it on the underside.
+        </li>
+        <li>
+          <strong>Smoke and carbon monoxide alarms.</strong> Utah adds ADUs
+          to the work that requires alarms located as they would be in a new
+          home.
+        </li>
+        <li>
+          <strong>Heating and air.</strong> Utah's amendments say return air
+          moving between an ADU and the main home is not prohibited
+          (<a href={src.utahMechanical} rel="noopener">15A-3-204</a>). Ask
+          your city's plan reviewer how that applies to your furnace.
+        </li>
+        <li>
+          <strong>Electrical.</strong> The person living in an ADU does not
+          need access to the home's service disconnect
+          (<a href={src.utahElectrical} rel="noopener">15A-3-206</a>).
+        </li>
+      </ul>
+      <p>
+        The rest is the same code as any basement finish: ceiling heights,
+        bathroom ventilation, and inspections. Our
+        <a href="/utah-basement-finishing-permit/">statewide permit guide</a>
+        covers those.
+      </p>
+
+      <h2 id="steps">The order to do it in</h2>
+      <ol>
+        <li>
+          <strong>Check that your lot qualifies.</strong> In Lehi, ask the
+          Planning Division and look at the restricted areas map. In Saratoga
+          Springs, look up your address on the city's map and read your HOA
+          rules. In Eagle Mountain, confirm your zone.
+        </li>
+        <li>
+          <strong>Decide how the space will be used.</strong> Family only, or
+          a rental. That decides which city approval applies.
+        </li>
+        <li>
+          <strong>Draw the floor plan and the site plan.</strong> Every city
+          asks for both. The site plan shows the entrance and the parking.
+        </li>
+        <li>
+          <strong>Get the building permit and build.</strong> Inspections
+          come at set points. Our
+          <a href="/basement-finishing-timeline-utah/">timeline guide</a>
+          covers how long the permit and the work take.
+        </li>
+        <li>
+          <strong>Finish the city's ADU step.</strong> Lehi's application
+          asks for the final inspection report. Saratoga Springs requires an
+          occupancy permit before anyone moves in. Eagle Mountain requires
+          its ADU permit before the unit is used.
+        </li>
+        <li>
+          <strong>Rent for 30 days or longer, and keep living there.</strong>
+          Both are conditions of the approval in all three cities.
+        </li>
+      </ol>
+
+      <h2 id="unapproved">If the apartment is not approved</h2>
+      <ul>
+        <li>
+          <strong>State law.</strong> A city may send a written notice of
+          violation and give the owner time to fix it: at least 14 days for a
+          short-term rental violation and at least 30 days for anything else.
+          After that it may hold a lien on the property of up to $100 for
+          each day the violation continues. The owner can object in writing
+          within 14 days and get a hearing. A violation fixed in time brings
+          no lien or penalty
+          (<a href={src.stateLaw} rel="noopener">10-21-303</a>).
+        </li>
+        <li>
+          <strong>Saratoga Springs.</strong> A unit that is not registered is
+          not considered legal or approved. The code allows a fine, a 60 day
+          deadline to comply, and a lien.
+        </li>
+        <li>
+          <strong>Eagle Mountain.</strong> A unit built without an ADU permit
+          is illegal until a permit is approved, and a permit can be revoked
+          when the owner does not keep to the rules.
+        </li>
+        <li>
+          <strong>Lehi.</strong> The owner's recorded declaration says that
+          failing to keep the home owner occupied leads to code enforcement
+          and revocation of permits.
+        </li>
+      </ul>
+      <p>
+        Every city writes its own ordinance inside the limits of the state
+        law. If you live somewhere else, start with your city's planning
+        office.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="container container--narrow">
+      <span class="eyebrow">Quick Answers</span>
+      <h2>Basement apartment FAQs</h2>
+      <FAQAccordion faqs={aduFaqs} />
+      <p class="more-links">
+        Related guides:
+        <a href="/basement-finishing-cost-utah-county/">what it costs to
+        finish a basement in Utah County</a>,
+        <a href="/basement-finishing-timeline-utah/">how long it takes</a>,
+        and
+        <a href="/basement-egress-window-requirements-utah/">egress window
+        requirements</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container--narrow prose">
+      <h2 id="sources">Sources</h2>
+      <p>
+        Everything on this page comes from the sources below, read on
+        {lastChecked.display}.
+      </p>
+      <ol class="sources">
+        <li>
+          <a href={src.stateLaw} rel="noopener">Utah Code 10-21-303</a>:
+          internal accessory dwelling units. Definitions are in
+          <a href={src.stateDefinitions} rel="noopener">10-21-101</a>.
+        </li>
+        <li>
+          Utah's amendments to the residential code:
+          <a href={src.utahAmendments} rel="noopener">15A-3-202</a>
+          (separation, escape openings, alarms),
+          <a href={src.utahMechanical} rel="noopener">15A-3-204</a>
+          (return air), and
+          <a href={src.utahElectrical} rel="noopener">15A-3-206</a>
+          (service disconnect).
+        </li>
+        <li>
+          <a href={src.ircCh3} rel="noopener">2021 International Residential
+          Code, Chapter 3</a>: Sections R302.3, R310.7, R314, and R315.
+        </li>
+        <li>
+          Lehi City:
+          <a href={src.lehiFaq} rel="noopener">Accessory Dwelling Units
+          FAQ</a>
+          and the
+          <a href={src.lehiApplication} rel="noopener">internal ADU
+          application</a>, both listed on the
+          <a href={src.lehiPlanningApps} rel="noopener">Planning Applications
+          page</a>
+          with the restricted areas map.
+        </li>
+        <li>
+          City of Saratoga Springs:
+          <a href={src.ssCode} rel="noopener">Land Development Code Chapter
+          19.20</a>, the
+          <a href={src.ssFaq} rel="noopener">accessory unit FAQ page</a>
+          with the map, and the
+          <a href={src.ssRegistration} rel="noopener">ADU registration
+          packet</a>.
+        </li>
+        <li>
+          Eagle Mountain City:
+          <a href={src.emCode} rel="noopener">Municipal Code Chapter
+          17.70</a>, the
+          <a href={src.emZones} rel="noopener">land use table in 17.25.030</a>,
+          <a href={src.emSecondKitchen} rel="noopener">Chapter 17.69 on
+          second kitchens</a>, the
+          <a href={src.emAduPage} rel="noopener">ADU permit page</a>, the
+          <a href={src.emChecklist} rel="noopener">ADU checklist</a>, and the
+          <a href={src.emPlanning} rel="noopener">Planning Department
+          page</a>.
+        </li>
+      </ol>
+      <p class="fine">
+        This guide is general information, not legal advice, and it does not
+        replace your city's planning or building department. City rules
+        change, and an HOA may have rules of its own. Confirm what applies to
+        your lot with the city before you build or rent.
+      </p>
+    </div>
+  </section>
+
+  <CTASection
+    heading="Planning a basement apartment?"
+    text="Bring the goal to the free walkthrough. We'll look at the entrance, the parking, and the windows, and plan the build around your city's rules. You'll have a detailed written bid within 48 hours."
+    withForm
+    formId="adu-guide-form"
+  />
+</BaseLayout>
+
+<style>
+  .checked {
+    margin: var(--space-4) 0 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .jump {
+    margin-bottom: var(--space-5);
+    font-size: var(--text-sm);
+  }
+
+  .jump ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+    margin: 0;
+    padding: 0;
+  }
+
+  .jump li {
+    margin: 0;
+  }
+
+  .jump a {
+    display: inline-block;
+    padding: 0.55rem 0;
+  }
+
+  .glance {
+    margin: var(--space-5) 0;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+  }
+
+  .glance ul:last-child,
+  .glance ul:last-child li:last-child {
+    margin-bottom: 0;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    margin: var(--space-4) 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th,
+  td {
+    padding: var(--space-3) var(--space-4) var(--space-3) 0;
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    font-weight: 600;
+    border-bottom-color: var(--color-border-strong);
+  }
+
+  tbody th {
+    font-weight: 600;
+  }
+
+  .more-links {
+    margin-top: var(--space-5);
+    font-size: var(--text-sm);
+  }
+
+  .sources {
+    font-size: var(--text-sm);
+  }
+
+  .sources li {
+    margin-bottom: var(--space-3);
+  }
+
+  .fine {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+</style>
